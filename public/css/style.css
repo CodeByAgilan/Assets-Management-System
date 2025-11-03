@@ -1,0 +1,13 @@
+body {
+  font-family: Arial, sans-serif;
+  padding-bottom:40px;
+}
+
+table {
+  background-color: white;
+  border-radius: 8px;
+}
+
+h2 {
+  color: #333;
+}

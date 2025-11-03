@@ -1,0 +1,68 @@
+extends layout
+
+block content
+  .container.mt-5
+    h2 Test Asset & Employee Dropdowns
+    
+    .row.mt-4
+      .col-md-6
+        h4 Assets API Test
+        button.btn.btn-primary(onclick="testAssets()") Load Assets
+        select#testAssets.form-select.mt-2
+          option(value="") Click button to load
+        pre#assetsResult.mt-2.bg-light.p-2
+      
+      .col-md-6
+        h4 Employees API Test
+        button.btn.btn-success(onclick="testEmployees()") Load Employees
+        select#testEmployees.form-select.mt-2
+          option(value="") Click button to load
+        pre#employeesResult.mt-2.bg-light.p-2
+
+  script(src="https://code.jquery.com/jquery-3.6.0.min.js")
+  script.
+    function testAssets() {
+      console.log('Testing assets API...');
+      $.ajax({
+        url: '/assets/api/all',
+        method: 'GET',
+        success: function(response) {
+          console.log('Assets response:', response);
+          $('#assetsResult').text(JSON.stringify(response, null, 2));
+          
+          if (response.success && response.data) {
+            $('#testAssets').html('<option value="">Select Asset</option>');
+            response.data.forEach(function(asset) {
+              $('#testAssets').append(`<option value="${asset.id}">${asset.name} (Qty: ${asset.quantity})</option>`);
+            });
+          }
+        },
+        error: function(xhr, status, error) {
+          console.error('Error:', error);
+          $('#assetsResult').text('Error: ' + error + '\n' + xhr.responseText);
+        }
+      });
+    }
+    
+    function testEmployees() {
+      console.log('Testing employees API...');
+      $.ajax({
+        url: '/employees/api/all',
+        method: 'GET',
+        success: function(response) {
+          console.log('Employees response:', response);
+          $('#employeesResult').text(JSON.stringify(response, null, 2));
+          
+          if (response.success && response.data) {
+            $('#testEmployees').html('<option value="">Select Employee</option>');
+            response.data.forEach(function(emp) {
+              $('#testEmployees').append(`<option value="${emp.id}">${emp.name} - ${emp.department}</option>`);
+            });
+          }
+        },
+        error: function(xhr, status, error) {
+          console.error('Error:', error);
+          $('#employeesResult').text('Error: ' + error + '\n' + xhr.responseText);
+        }
+      });
+    }

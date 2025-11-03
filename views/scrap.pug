@@ -1,0 +1,64 @@
+extends layout
+
+block content
+  .d-flex.justify-content-between.align-items-center.mb-3
+    h2 Scrap Asset
+  
+  table#scrapTable.table.table-striped.table-bordered
+    thead.table-dark
+      tr
+        th ID
+        th Asset Name
+        th Category
+        th Quantity
+        th Scrap Reason
+        th Scrap Date
+        if user.role === 'admin'
+          th Actions
+    tbody
+      if scraps && scraps.length > 0
+        each scrap in scraps
+          tr(data-id=scrap.id)
+            td= scrap.id
+            td= scrap.assetName
+            td= scrap.category
+            td= scrap.quantity
+            td
+              span(class=`badge bg-${scrap.scrapReason === 'Damaged' ? 'danger' : scrap.scrapReason === 'Obsolete' ? 'warning' : scrap.scrapReason === 'Expired' ? 'info' : 'secondary'}`)= scrap.scrapReason
+            td= scrap.scrapDate
+            if user.role === 'admin'
+              td
+                button.btn.btn-sm.btn-danger.delete-btn(data-id=scrap.id) Delete
+
+  script.
+    $(document).ready(function() {
+      // Initialize DataTable
+      $('#scrapTable').DataTable({
+        order: [[0, 'desc']]
+      });
+
+      // Delete scrap - using event delegation
+      $(document).on('click', '.delete-btn', function() {
+        if (!confirm('Are you sure you want to delete this scrap record?')) {
+          return;
+        }
+
+        var id = $(this).data('id');
+        
+        $.ajax({
+          url: '/scrap/api/delete/' + id,
+          method: 'DELETE',
+          success: function(response) {
+            if (response.success) {
+              alert('Scrap record deleted successfully!');
+              location.reload();
+            } else {
+              alert('Error: ' + response.message);
+            }
+          },
+          error: function() {
+            alert('Error deleting scrap record');
+          }
+        });
+      });
+    });

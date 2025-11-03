@@ -1,0 +1,30 @@
+extends layout
+
+block content
+  h2 Asset History
+  
+  table#historyTable.table.table-striped.table-bordered
+    thead.table-dark
+      tr
+        th ID
+        th Asset Name
+        th Employee
+        th Action
+        th Date
+        th Quantity
+        if user.role === 'admin'
+          th Actions
+    tbody
+      if history && history.length > 0
+        each record in history
+          tr(data-id=record.id)
+            td= record.id
+            td= record.assetName
+            td= record.employeeName
+            td
+              span(class=`badge bg-${record.action === 'Issued' ? 'primary' : record.action === 'Returned' ? 'success' : 'danger'}`)= record.action
+            td= record.actionDate
+            td= record.quantity
+            if user.role === 'admin'
+              td
+                button.btn.btn-sm.btn-danger.delete-btn(data-id=record.id) Delete

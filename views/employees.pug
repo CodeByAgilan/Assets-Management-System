@@ -1,0 +1,86 @@
+extends layout
+
+block content
+  .d-flex.justify-content-between.align-items-center.mb-3
+    h2 Employee Master
+    if user.role === 'admin'
+      button.btn.btn-primary#addEmployeeBtn
+        //- i.bi.bi-plus-circle
+        |  Add Employee
+
+  table#employeeTable.table.table-striped.table-bordered
+    thead.table-dark
+      tr
+        th ID
+        th Name
+        th Email
+        th Department
+        th Status
+        th Can Receive Assets
+        if user.role === 'admin'
+          th Actions
+    tbody
+      if employees && employees.length > 0
+        each employee in employees
+          tr(data-id=employee.id, class=employee.status === 'Inactive' ? 'table-secondary' : '')
+            td= employee.id
+            td= employee.name
+            td= employee.email
+            td= employee.department
+            td
+              span(class=`badge bg-${employee.status === 'Active' ? 'success' : 'secondary'}`)
+                if employee.status === 'Active'
+                  i.bi.bi-person-check-fill.me-1
+                else
+                  i.bi.bi-person-x-fill.me-1
+                = employee.status
+            td
+              if employee.status === 'Active'
+                span.badge.bg-success
+                  i.bi.bi-check-circle.me-1
+                  | Yes
+              else
+                span.badge.bg-danger
+                  i.bi.bi-x-circle.me-1
+                  | No
+            if user.role === 'admin'
+              td
+                button.btn.btn-sm.btn-warning.edit-btn(data-id=employee.id)
+                  i.bi.bi-pencil-square.me-1
+                  | Edit
+                | 
+                button.btn.btn-sm.btn-danger.delete-btn(data-id=employee.id)
+                  i.bi.bi-trash.me-1
+                  | Delete
+
+  // Add/Edit Employee Modal
+  #employeeModal.modal.fade(tabindex="-1")
+    .modal-dialog
+      .modal-content
+        .modal-header
+          h5.modal-title Employee Form
+          button.btn-close(type="button", data-bs-dismiss="modal")
+        .modal-body
+          form#employeeForm
+            input#employeeId(type="hidden")
+            .mb-3
+              label.form-label(for="employeeName") Name
+              input#employeeName.form-control(type="text", required)
+            .mb-3
+              label.form-label(for="employeeEmail") Email
+              input#employeeEmail.form-control(type="email", required)
+            .mb-3
+              label.form-label(for="employeeDepartment") Department
+              input#employeeDepartment.form-control(type="text", required)
+            .mb-3
+              label.form-label(for="employeeStatus")
+                i.bi.bi-person-badge.me-1
+                | Status
+              select#employeeStatus.form-select(required)
+                option(value="Active") ✓ Active
+                option(value="Inactive") ✖ Inactive
+              small.text-muted.d-block.mt-1 Set employee work status
+        .modal-footer
+          button.btn.btn-secondary(type="button", data-bs-dismiss="modal") Cancel
+          button.btn.btn-primary#saveEmployeeBtn Save
+

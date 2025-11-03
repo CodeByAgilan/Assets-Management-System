@@ -1,0 +1,51 @@
+extends layout
+
+block content
+  .d-flex.justify-content-between.align-items-center.mb-3
+    h2 Categories Master
+    if user.role === 'admin'
+      button.btn.btn-primary#addCategoryBtn
+        //- i.bi.bi-plus-circle
+        |  Add Category
+
+  table#categoryTable.table.table-striped.table-bordered
+    thead.table-dark
+      tr
+        th ID
+        th Category Name
+        th Description
+        if user.role === 'admin'
+          th Actions
+    tbody
+      if categories && categories.length > 0
+        each category in categories
+          tr(data-id=category.id)
+            td= category.id
+            td= category.name
+            td= category.description || '-'
+            if user.role === 'admin'
+              td
+                button.btn.btn-sm.btn-warning.edit-btn(data-id=category.id) Edit
+                | 
+                button.btn.btn-sm.btn-danger.delete-btn(data-id=category.id) Delete
+
+  // Add/Edit Category Modal
+  #categoryModal.modal.fade(tabindex="-1")
+    .modal-dialog
+      .modal-content
+        .modal-header
+          h5.modal-title Category Form
+          button.btn-close(type="button", data-bs-dismiss="modal")
+        .modal-body
+          form#categoryForm
+            input#categoryId(type="hidden")
+            .mb-3
+              label.form-label(for="categoryName") Category Name
+              input#categoryName.form-control(type="text", required)
+            .mb-3
+              label.form-label(for="categoryDescription") Description
+              textarea#categoryDescription.form-control(rows="3")
+        .modal-footer
+          button.btn.btn-secondary(type="button", data-bs-dismiss="modal") Cancel
+          button.btn.btn-primary#saveCategoryBtn Save
+

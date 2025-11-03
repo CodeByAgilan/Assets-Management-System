@@ -1,0 +1,23 @@
+extends layout
+
+block content
+  h2 Stock View
+  
+  table#stockTable.table.table-striped.table-bordered
+    thead.table-dark
+      tr
+        th ID
+        th Asset Name
+        th Category
+        th Quantity
+        th Status
+    tbody
+      if assets && assets.length > 0
+        each asset in assets
+          tr
+            td= asset.id
+            td= asset.name
+            td= asset.category
+            td= asset.quantity
+            td
+              span(class=`badge bg-${asset.status === 'Available' ? 'success' : asset.status === 'In Use' ? 'warning' : asset.status === 'Maintenance' ? 'info' : 'secondary'}`)= asset.status

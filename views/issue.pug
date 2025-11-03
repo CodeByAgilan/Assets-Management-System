@@ -1,0 +1,61 @@
+extends layout
+
+block content
+  .d-flex.justify-content-between.align-items-center.mb-3
+    h2 Issue Asset
+    button.btn.btn-primary#addIssueBtn
+      //- i.bi.bi-plus-circle
+      |  Issue Asset
+  
+  table#issueTable.table.table-striped.table-bordered
+    thead.table-dark
+      tr
+        th ID
+        th Asset Name
+        th Employee
+        th Quantity
+        th Issue Date
+        if user.role === 'admin'
+          th Actions
+    tbody
+      if issues && issues.length > 0
+        each issue in issues
+          tr(data-id=issue.id)
+            td= issue.id
+            td= issue.assetName
+            td= issue.employeeName
+            td= issue.quantity
+            td= issue.issueDate
+            if user.role === 'admin'
+              td
+                button.btn.btn-sm.btn-danger.delete-btn(data-id=issue.id) Delete
+
+  // Issue Asset Modal
+  #issueModal.modal.fade(tabindex="-1")
+    .modal-dialog
+      .modal-content
+        .modal-header
+          h5.modal-title Issue Asset
+          button.btn-close(type="button", data-bs-dismiss="modal")
+        .modal-body
+          form#issueForm
+            .mb-3
+              label.form-label(for="issueAssetId") Asset
+              select#issueAssetId.form-select(required)
+                option(value="") Select Asset
+              small.form-text.text-muted Shows available quantity for each asset
+            .mb-3
+              label.form-label(for="issueEmployeeId") Employee
+              select#issueEmployeeId.form-select(required)
+                option(value="") Select Employee
+              small.form-text.text-muted Only active employees are shown
+            .mb-3
+              label.form-label(for="issueQuantity") Quantity
+              input#issueQuantity.form-control(type="number", min="1", required)
+              small#quantityHelp.form-text.text-muted Maximum quantity will be set based on selected asset
+            .mb-3
+              label.form-label(for="issueDate") Issue Date
+              input#issueDate.form-control(type="date", required)
+        .modal-footer
+          button.btn.btn-secondary(type="button", data-bs-dismiss="modal") Cancel
+          button.btn.btn-primary#saveIssueBtn Issue

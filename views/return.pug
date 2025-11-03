@@ -1,0 +1,70 @@
+extends layout
+
+block content
+  .d-flex.justify-content-between.align-items-center.mb-3
+    h2 Return Asset
+    button.btn.btn-success#addReturnBtn
+      //- i.bi.bi-arrow-return-left
+      |  Return Asset
+  
+  table#returnTable.table.table-striped.table-bordered
+    thead.table-dark
+      tr
+        th ID
+        th Asset Name
+        th Employee
+        th Quantity
+        th Return Date
+        th Condition
+        if user.role === 'admin'
+          th Actions
+    tbody
+      if returns && returns.length > 0
+        each returnItem in returns
+          tr(data-id=returnItem.id)
+            td= returnItem.id
+            td= returnItem.assetName
+            td= returnItem.employeeName
+            td= returnItem.quantity
+            td= returnItem.returnDate
+            td
+              span(class=`badge bg-${returnItem.condition === 'good' ? 'success' : returnItem.condition === 'damaged' ? 'danger' : 'warning'}`)= returnItem.condition
+            if user.role === 'admin'
+              td
+                button.btn.btn-sm.btn-danger.delete-btn(data-id=returnItem.id) Delete
+
+  // Return Asset Modal
+  #returnModal.modal.fade(tabindex="-1")
+    .modal-dialog
+      .modal-content
+        .modal-header
+          h5.modal-title Return Asset
+          button.btn-close(type="button", data-bs-dismiss="modal")
+        .modal-body
+          form#returnForm
+            .mb-3
+              label.form-label(for="returnEmployeeId") Employee
+              select#returnEmployeeId.form-select(required)
+                option(value="") Select Employee
+              small.form-text.text-muted Select employee first to see their assigned assets
+            .mb-3
+              label.form-label(for="returnAssetId") Asset
+              select#returnAssetId.form-select(required)
+                option(value="") Select Employee First
+              small.form-text.text-muted Only shows assets assigned to selected employee
+            .mb-3
+              label.form-label(for="returnQuantity") Quantity
+              input#returnQuantity.form-control(type="number", min="1", required)
+              small.form-text.text-muted Enter quantity to return
+            .mb-3
+              label.form-label(for="returnDate") Return Date
+              input#returnDate.form-control(type="date", required)
+            .mb-3
+              label.form-label(for="returnCondition") Condition
+              select#returnCondition.form-select(required)
+                option(value="good") Good
+                option(value="damaged") Damaged
+                option(value="needs_repair") Needs Repair
+        .modal-footer
+          button.btn.btn-secondary(type="button", data-bs-dismiss="modal") Cancel
+          button.btn.btn-success#saveReturnBtn Return

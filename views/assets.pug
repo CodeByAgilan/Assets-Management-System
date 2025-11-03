@@ -1,0 +1,128 @@
+extends layout
+
+block content
+  .d-flex.justify-content-between.align-items-center.mb-3
+    h2 Assets Master
+    if user.role === 'admin'
+      button.btn.btn-primary#addAssetBtn
+        |  Add Asset
+
+  table#assetTable.table.table-striped.table-bordered
+    thead.table-dark
+      tr
+        th ID
+        th Name
+        th Category 
+        th Total Qty
+        th Assigned
+        th Available
+        th Status
+        if user.role === 'admin'
+          th Actions
+    tbody
+      if assets && assets.length > 0
+        each asset in assets
+          - var assignedQty = asset.assignedQuantity || 0
+          - var availableQty = asset.quantity - assignedQty
+          tr(data-id=asset.id)
+            td= asset.id
+            td= asset.name
+            td= asset.category
+            td= asset.quantity
+            td
+              span.badge.bg-warning= assignedQty
+            td
+              span.badge(class=availableQty > 0 ? 'bg-success' : 'bg-danger')= availableQty
+            td
+              span.status-badge(class=`badge bg-${asset.status === 'Available' ? 'success' : asset.status === 'In Use' ? 'warning' : asset.status === 'Maintenance' ? 'info' : 'secondary'}`)
+                if asset.status === 'Available'
+                  i.bi.bi-check-circle.me-1
+                else if asset.status === 'In Use'
+                  i.bi.bi-lightning-fill.me-1
+                else if asset.status === 'Maintenance'
+                  i.bi.bi-tools.me-1
+                else
+                  i.bi.bi-x-circle.me-1
+                = asset.status
+            if user.role === 'admin'
+              td
+                button.btn.btn-sm.btn-warning.edit-btn(data-id=asset.id)
+                  i.bi.bi-pencil-square.me-1
+                  | Edit
+                | 
+                button.btn.btn-sm.btn-danger.delete-btn(data-id=asset.id)
+                  i.bi.bi-trash.me-1
+                  | Delete
+                | 
+                button.btn.btn-sm.btn-secondary.scrap-btn(data-id=asset.id data-name=asset.name data-category=asset.category)
+                  i.bi.bi-trash2-fill.me-1
+                  | Scrap
+
+  // Add/Edit Asset Modal
+  #assetModal.modal.fade(tabindex="-1")
+    .modal-dialog
+      .modal-content
+        .modal-header
+          h5.modal-title Asset Form
+          button.btn-close(type="button", data-bs-dismiss="modal")
+        .modal-body
+          form#assetForm
+            input#assetId(type="hidden")
+            .mb-3
+              label.form-label(for="assetName") Asset Name
+              input#assetName.form-control(type="text", required)
+            .mb-3
+              label.form-label(for="assetCategory") Category
+              select#assetCategory.form-select(required)
+                option(value="") -- Select category --
+                if categories && categories.length > 0
+                  each cat in categories
+                    option(value=cat.name)= cat.name
+            .mb-3
+              label.form-label(for="assetQuantity") Quantity
+              input#assetQuantity.form-control(type="number", min="0", required)
+            .mb-3
+              label.form-label(for="assetStatus") 
+                i.bi.bi-flag-fill.me-1
+                | Status
+              select#assetStatus.form-select(required)
+                option(value="Available") ✓ Available
+                option(value="In Use") ⚡ In Use
+                option(value="Maintenance") 🔧 Maintenance
+                option(value="Out of Stock") ✖ Out of Stock
+              small.text-muted.d-block.mt-1 Change the current status of this asset
+        .modal-footer
+          button.btn.btn-secondary(type="button", data-bs-dismiss="modal") Cancel
+          button.btn.btn-primary#saveAssetBtn Save
+
+  // Scrap Asset Modal (assets page only)
+  #assetScrapModal.modal.fade(tabindex="-1")
+    .modal-dialog
+      .modal-content
+        .modal-header
+          h5.modal-title Scrap Asset
+          button.btn-close(type="button", data-bs-dismiss="modal")
+        .modal-body
+          form#assetScrapForm
+            .mb-3
+              label.form-label(for="scrapAssetName") Asset Name
+              input#scrapAssetName.form-control(type="text", readonly)
+            .mb-3
+              label.form-label(for="scrapCategory") Category
+              input#scrapCategory.form-control(type="text", readonly)
+            .mb-3
+              label.form-label(for="scrapQuantity") Quantity
+              input#scrapQuantity.form-control(type="number", min="1", required)
+            .mb-3
+              label.form-label(for="scrapReason") Scrap Reason
+              select#scrapReason.form-select(required)
+                option(value="Damaged") Damaged
+                option(value="Obsolete") Obsolete
+                option(value="Expired") Expired
+                option(value="Lost") Lost
+            .mb-3
+              label.form-label(for="scrapDate") Scrap Date
+              input#scrapDate.form-control(type="date", required)
+        .modal-footer
+          button.btn.btn-secondary(type="button", data-bs-dismiss="modal") Cancel
+          button.btn.btn-danger#saveAssetScrapBtn Scrap
